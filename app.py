@@ -24,7 +24,7 @@ client = genai.Client()  # findet den Schlüssel automatisch
 MODELL = "gemini-3.5-flash-lite"
 
 # Modell auf dem FHNW-Server (OPENAI_API_KEY und OPENAI_BASE_URL in der .env)
-MODELL_FHNW = "zai-org/GLM-5.3-Flash"
+MODELL_FHNW = "dsv41-flash"   # die FHNW hat im November von GLM-5.3-Flash auf dieses Modell gewechselt
 
 # Lokales Modell mit Ollama (läuft auf dem eigenen Computer, Fotos bleiben dort)
 client_lokal = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")   # Ollama braucht keinen echten Schlüssel
@@ -172,7 +172,7 @@ with tab_pruefen:
             "Welches Modell?",
             [
                 "Gemini (Cloud)",
-                "FHNW-Server (GLM-5.3-Flash)",
+                "FHNW-Server (dsv41-flash)",
                 "Lokal (gemma3:4b, Foto bleibt auf dem Computer)",
             ],
         )
@@ -202,7 +202,7 @@ with tab_pruefen:
                 ergebnis = json.loads(antwort.text)
             else:
                 # FHNW-Server und Ollama haben beide die OpenAI-Schnittstelle, nur Client und Modell sind anders
-                if modell_wahl == "FHNW-Server (GLM-5.3-Flash)":
+                if modell_wahl == "FHNW-Server (dsv41-flash)":
                     welcher_client = OpenAI()   # findet Schlüssel und Adresse des FHNW-Servers in der .env
                     welches_modell = MODELL_FHNW
                 else:
@@ -252,7 +252,10 @@ with tab_ergebnisse:
         "antworten_v1.csv": "V1 Gemini, nur Foto",
         "antworten_v2.csv": "V2 Gemini + Regeln",
         "antworten_fhnw.csv": "FHNW GLM-5.3-Flash + Regeln",
+        "antworten_fhnw_dsv41.csv": "FHNW dsv41-flash + Regeln",
         "antworten_lokal.csv": "Lokal gemma3:4b + Regeln",
+        "antworten_gemma3_12b.csv": "Colab gemma3:12b + Regeln",
+        "antworten_gemma3_27b.csv": "Colab gemma3:27b + Regeln",
     }
 
     # Alle vorhandenen Antwort-Dateien laden (fehlende werden übersprungen)

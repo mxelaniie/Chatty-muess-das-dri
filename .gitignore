@@ -1,2 +1,6 @@
 bilder/
 .env
+data/Test_Bilder/
+chatty_daten.zip
+__pycache__/
+chatty_test.zip
