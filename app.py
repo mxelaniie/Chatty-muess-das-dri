@@ -47,10 +47,10 @@ def t(baerndeutsch, hochdeutsch):
 
 PROMPT_V1 = """Du bist Fachperson für die amtliche Vermessung im Kanton Bern.
 Schau dir das Foto an und geh so vor:
-1. Zähle zuerst alle Einzelobjekte der amtlichen Vermessung auf, die auf dem Foto deutlich zu sehen sind
-   (Mauer, Balkon, Vordach, Einbuchtung, Unterstand, wichtige Treppe). Teile, die zum gleichen Objekt gehören
-   (z. B. die Treppe unter einem überdachten Eingang), zählen als ein Objekt. Nicht dazu gehören das Gebäude selbst
-   (Bodenbedeckung), Zäune, Hecken und Fahrzeuge.
+1. Zähle zuerst die Einzelobjekte der amtlichen Vermessung auf, die gross und deutlich im Bild sind, also die,
+   für die jemand dieses Foto gemacht haben könnte. Meist ist das nur ein Objekt. Objekte am Rand oder im
+   Hintergrund zählen nicht. Teile, die zum gleichen Objekt gehören (z. B. die Treppe unter einem überdachten
+   Eingang oder mehrere gleiche Balkone), zählen als ein Objekt.
    Schreib dann kurz, welches Objekt du beurteilst. Beurteile nur Einzelobjekte und nicht die Bodenbedeckung.
 2. Wo liegt das Objekt im Verhältnis zum Gebäude?
    im_Gebaeude: hinter der Fassadenflucht, das Haus ist darüber (z. B. nach innen versetzter Hauseingang,
@@ -65,7 +65,8 @@ Schau dir das Foto an und geh so vor:
    oder leicht und provisorisch (Bretter, Latten, Blech, Plane)? Ist es eine Bus- oder Tramhaltestelle, ein
    Perrondach, ein Warteraum, eine Tankstelle oder eine Waschanlage?
    Bei einer Einbuchtung im Gebäude (Hauseingang, Autoplatz oder Durchgang unter dem Haus): Wie tief ist sie von
-   der Fassade nach innen, in Metern? Vergleiche mit der Tür (etwa 1 m breit, 2 m hoch).
+   der Fassade nach innen, in Metern? Vergleiche mit der Tür (etwa 1 m breit, 2 m hoch). Eine Garage mit
+   geschlossenem Tor ist keine Einbuchtung.
    Bei einer Mauer: Ist es eine Trockenmauer (Natursteine ohne Mörtel)? Wenn ja: Dient sie als Orientierungshilfe,
    also gut erhalten und lang durchgehend, z. B. als Weide- oder Feldgrenze, die man im Gelände von weitem sieht
    (typisch im Jura)? Die Höhe spielt dabei keine Rolle, auch niedrige Trockenmauern können eine Orientierungshilfe
@@ -127,10 +128,15 @@ PROMPT_V2 = PROMPT_V1 + "\n\nHalte dich beim Entscheid an diese Regeln des Kanto
 # Die Reihenfolge ist wichtig: Das Modell füllt die Felder der Reihe nach aus,
 # also schaut es zuerst hin (welches Objekt, wie viele Wände) und entscheidet erst danach.
 SEITE = Literal["Mauer", "Wiese_oder_Boeschung", "Gebaeude", "Hecke_oder_Zaun", "nicht_sichtbar"]
+# Nur diese Einzelobjekte darf das Modell aufzählen (kein Gebäude, keine Fahrzeuge, keine Zäune)
+OBJEKT_TYP = Literal["Mauer", "Balkon", "Vordach", "Einbuchtung", "Durchfahrt", "Passerelle", "Verladerampe",
+                     "Anbau", "Unterstand", "Treppe"]
+# Zu welcher Objektart (wie im Dropdown) gehört ein erkanntes Objekt? Alles andere ist ein übriger Gebäudeteil.
+OBJEKT_ZU_ART = {"Mauer": "Mauer", "Unterstand": "Unterstand", "Treppe": "wichtige_Treppe"}
 
 
 class Antwort(BaseModel):
-    erkannte_objekte: list[str]  # alle Einzelobjekte auf dem Foto, z. B. ["Balkon", "Unterstand"]
+    erkannte_objekte: list[OBJEKT_TYP]   # Hauptobjekte auf dem Foto, z. B. ["Balkon", "Unterstand"]
     beurteiltes_objekt: str      # z. B. "offener Carport links vom Wohnhaus"
     lage: Literal["im_Gebaeude", "aussen_angebaut", "freistehend"]   # Lage zum Gebäude
     geschlossene_seiten: int     # 0 bis 4 Seiten mit Wänden
@@ -376,6 +382,12 @@ def objekte_liste(ergebnis):
     return objekte
 
 
+def mehrere_objektarten(objekte):
+    """True, wenn die Objekte zu verschiedenen Objektarten gehören (z. B. Balkon und Unterstand).
+    Nur dann hilft es, im Dropdown eine Objektart zu wählen. Balkon und Vordach sind beide «übriger Gebäudeteil»."""
+    return len({OBJEKT_ZU_ART.get(o, "uebriger_Gebaeudeteil") for o in objekte}) >= 2
+
+
 # Namen für die Anzeige, Bärndütsch oder Hochdeutsch (intern bleiben die Werte gleich)
 OBJEKT_NAME = {
     "alle": t("Aus, d'Maschine luegt säuber", "Alles, die Maschine erkennt selbst"),
@@ -386,6 +398,9 @@ OBJEKT_NAME = {
     "Gebaeude": t("Gebäude (Bodebedeckig)", "Gebäude (Bodenbedeckung)"),
     "kein_AV_Objekt": t("Kes AV-Objekt", "Kein AV-Objekt"),
 }
+# Namen der erkannten Einzelobjekte (Meldung «mehrere Objekte entdeckt»)
+OBJEKT_ANZEIGE = {"Mauer": t("Muur", "Mauer"), "Treppe": t("Stäge", "Treppe"), "Einbuchtung": t("Iibuchtig", "Einbuchtung"),
+                  "Verladerampe": t("Verladrampe", "Verladerampe")}
 ERFASSEN_NAME = {"ja": "ja", "nein": t("nei", "nein"), "abklaeren": t("abkläre", "abklären")}
 MODELL_NAME = {
     "gemini": t("Gemini (obe i de Wulche)", "Gemini (in der Cloud)"),
@@ -731,7 +746,7 @@ with tab_pruefen:
         hinweise = regeln_pruefen(ergebnis, gespeichert.get("boden", "wiis nid"))   # Programm-Regeln (Lage, Unterstand, Mauern …)
         objekt = OBJEKT_NAME.get(ergebnis["objektart"], ergebnis["objektart"])
         objekte = objekte_liste(ergebnis)   # alle Einzelobjekte, die das Modell auf dem Foto gesehen hat
-        objekte_text = ", ".join(html.escape(o) for o in objekte)
+        objekte_text = ", ".join(html.escape(OBJEKT_ANZEIGE.get(o, o)) for o in objekte)
 
         # Text vom Modell mit html.escape sicher ins HTML einfügen.
         # Seitenzahl u Fahrzüg stöh nume i dr Begründig, wenn's für e Entscheid wichtig isch.
@@ -739,11 +754,11 @@ with tab_pruefen:
                 + '<b>' + objekt + '</b> · ' + html.escape(ergebnis["begruendung"]))
         for hinweis in hinweise:
             text = text + '<br><span style="color:#C0392B">' + hinweis + '</span>'
-        if wahl != "alle" and len(objekte) >= 2:   # bestimmte Objektart gewählt: die anderen nur nennen
+        if wahl != "alle" and mehrere_objektarten(objekte):   # bestimmte Objektart gewählt: die anderen nur nennen
             text = text + '<br>' + t('Uf em Föteli sy no anderi Objekt: ', 'Auf dem Foto sind noch andere Objekte: ') + objekte_text
 
-        # Mehrere Objekte und «Aus» gewählt: kein Urteil, sondern nachfragen, welches gemeint ist
-        if wahl == "alle" and len(objekte) >= 2:
+        # Objekte verschiedener Objektarten und «Aus» gewählt: kein Urteil, sondern nachfragen, welches gemeint ist
+        if wahl == "alle" and mehrere_objektarten(objekte):
             meldig(t("Ds Urteil", "Das Urteil"), "?", "#E8A317",
                    t("Da sy mehreri Objekt druf!", "Mehrere Objekte entdeckt!"),
                    t("Uf däm Föteli ha-n-i ", "Auf diesem Foto habe ich ") + objekte_text
@@ -766,7 +781,9 @@ with tab_pruefen:
 
 # ---------------- Tab 2: Uswärtig (Dashboard) ----------------
 with tab_ergebnisse:
-    labels = lade("labels.csv")
+    # Nur die Bilder aus den PDFs (quelle be/kkva), dazu gehören die Antwort-Dateien unten.
+    # Jimmys eigene Fotos (quelle eigen) stehen auch in labels.csv, liegen aber in data/test_bilder_klein.
+    labels = [label for label in lade("labels.csv") if label["quelle"] != "eigen"]
 
     # Dateiname -> (Name im Dashboard, wo das Modell läuft, mit Regeln?)
     V1 = t("Gemini ohni Regle (V1)", "Gemini ohne Regeln (V1)")
