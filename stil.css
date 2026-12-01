@@ -1,0 +1,276 @@
+/* Retro-Look für Chätty, muess das dri?
+   Wird in app.py iiglese. Farbe u Schrift stöh zuesätzlech i .streamlit/config.toml */
+
+/* --- Hintergrund: blaue Himmel, Wulche u grüeni Hügu (SVG direkt im CSS, # = %23) --- */
+.stApp {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='h' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232E74D6'/><stop offset='1' stop-color='%239CC8F2'/></linearGradient></defs><rect width='1600' height='1000' fill='url(%23h)'/><g fill='%23FFFFFF' opacity='0.8'><ellipse cx='300' cy='160' rx='190' ry='38'/><ellipse cx='380' cy='135' rx='110' ry='36'/><ellipse cx='1180' cy='250' rx='230' ry='42'/><ellipse cx='1260' cy='222' rx='120' ry='38'/><ellipse cx='760' cy='90' rx='120' ry='24'/></g><path d='M0 640 C380 520 900 560 1600 700 L1600 1000 L0 1000Z' fill='%234FA23A'/><path d='M0 820 C520 720 1050 800 1600 760 L1600 1000 L0 1000Z' fill='%233B8A2A'/></svg>") center bottom / cover no-repeat fixed;
+}
+[data-testid="stHeader"] { background: transparent; pointer-events: none; }   /* Klicks gö dür e Kopf dure */
+[data-testid="stToolbar"] { pointer-events: auto; }
+
+/* Ds unsichtbare Element mit em CSS macht süsch obe e Lücke über em blaue Titelbalke */
+[data-testid="stElementContainer"]:has(style) { display: none; }
+
+/* --- Ds Hauptfänschter --- */
+[data-testid="stMainBlockContainer"] {
+  background: #ECE9D8;
+  border: 3px solid #0A3BD9;
+  border-top: none;
+  border-radius: 8px 8px 0 0;
+  padding: 0 14px 18px;
+  margin-top: 3rem;
+  margin-bottom: 70px;
+  max-width: 900px;
+}
+
+/* Titelbalke (blau) */
+.xp-titel {
+  background: linear-gradient(#3A8CFF, #0A5AE8 20%, #0050E6 80%, #1D6CF0);
+  color: #FFFFFF;
+  font: bold 14px 'Trebuchet MS', Tahoma, sans-serif;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0 9px;
+  border-radius: 8px 8px 0 0;
+  text-shadow: 1px 1px #0A2A8C;
+}
+.xp-titel .xp-titeltext { flex: 1; }
+.xp-haupttitel { margin: 0 -17px; }   /* über ds ganze Fänschter inklusiv Rand */
+.xp-knopf {
+  width: 21px; height: 21px; margin-left: 2px;
+  border: 1px solid #FFFFFF; border-radius: 3px;
+  background: #2C6CF2;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; text-shadow: none;
+}
+.xp-zue { background: #E0482B; }
+
+/* Menüleiste */
+.xp-menu { padding: 3px 4px; border-bottom: 1px solid #C5C2B2; font-size: 13px; margin: 0 -14px; padding-left: 12px; }
+.xp-menu span { margin-right: 14px; }
+.xp-intro { font-size: 14px; margin-top: 4px; }
+
+/* --- Tabs wie Registerkarte --- */
+.stTabs [data-baseweb="tab-list"] { gap: 2px; }
+.stTabs [data-baseweb="tab"] {
+  background: #F1EFE2;
+  border: 1px solid #919B9C;
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  padding: 4px 14px;
+  height: auto;
+  color: #000000;
+}
+.stTabs [data-baseweb="tab"][aria-selected="true"] {
+  background: #FCFCFE;
+  border-top: 3px solid #FFC83C;
+  color: #000000;
+}
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] { display: none; }
+.stTabs [data-baseweb="tab-panel"] {
+  background: #FCFCFE;
+  border: 1px solid #919B9C;
+  padding: 14px 12px 12px;
+}
+
+/* --- Gruppe-Chäschtli mit Titel ("Föteli", "Iistellige") --- */
+[class*="st-key-grp_"] {
+  border: 2px groove #E4E1D2;
+  border-radius: 4px;
+  padding: 16px 10px 10px;
+  margin-top: 10px;
+  position: relative;
+  overflow: visible;
+}
+[class*="st-key-grp_"]::before {
+  position: absolute; top: -10px; left: 8px;
+  background: #FCFCFE; color: #0046D5;
+  padding: 0 4px; font-size: 13px;
+}
+/* D'Titel vo de Chäschtli (Text) stöh i app.py bi CSS_TEXTE, wil si d'Sprach wächsle */
+
+/* --- Chnöpf --- */
+.stButton > button {
+  background: linear-gradient(#FFFFFF, #ECEBE6 85%, #D6D0C5);
+  border: 1px solid #003C74;
+  border-radius: 3px;
+  color: #000000;
+  min-height: 0;
+  padding: 4px 18px;
+}
+.stButton > button:hover { box-shadow: inset 0 0 0 2px #FFC83C; border-color: #003C74; color: #000000; }
+.stButton > button:focus:not(:active) { color: #000000; border-color: #003C74; }
+.stButton > button[data-testid="stBaseButton-primary"] { font-weight: bold; }
+.stButton > button p { font-size: 14px; }
+
+/* Iigabefälder eckig u mit blauem Rand */
+[data-baseweb="select"] > div { border-radius: 0; border-color: #7F9DB9; background: #FFFFFF; }
+
+/* Datei-Upload (d'Texte chöme vo app.py bi CSS_TEXTE) */
+[data-testid="stFileUploaderDropzone"] { background: #FFFFFF; border: 1px dashed #7F9DB9; border-radius: 0; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-size: 0; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::after { font-size: 13px; }
+[data-testid="stFileUploaderDropzone"] button {
+  background: linear-gradient(#FFFFFF, #ECEBE6 85%, #D6D0C5);
+  border: 1px solid #003C74; border-radius: 3px; color: #000000;
+}
+[data-testid="stFileUploaderDropzone"] button p { font-size: 0; }
+[data-testid="stFileUploaderDropzone"] button p::after { font-size: 14px; }
+
+/* Knopf «Schriftsprache» obe rächts i dr Menüleiste: schwarzi Schrift, Linie rundume */
+[data-testid="stMainBlockContainer"] { position: relative; }
+.st-key-sprache { position: absolute; top: 31px; right: 12px; width: auto !important; z-index: 5; }
+.st-key-sprache button {
+  background: #FFFFFF; color: #000000; font-weight: bold;
+  border: 2px solid #000000; border-radius: 3px;
+  padding: 1px 14px; min-height: 0;
+}
+.st-key-sprache button p { font-size: 13px; font-weight: bold; }
+.st-key-sprache button:hover { background: #FFF6D5; box-shadow: none; border-color: #000000; color: #000000; }
+/* Wenn Schriftsprach aa isch, wird dr Knopf vo app.py gälb u "iidrückt" gmacht */
+
+/* --- Meldigsfänschter (ds Urteil) --- */
+.xp-fenster { background: #ECE9D8; border: 3px solid #0A3BD9; border-top: none; border-bottom: none; border-radius: 8px 8px 0 0; max-width: 520px; margin: 6px auto 0; }
+
+/* Dr echt Merci-Knopf hocket unde im Meldigsfänschter (glychi Breiti u Rand) */
+.st-key-merci {
+  max-width: 520px; width: 100%; margin: -1rem auto 0;
+  background: #ECE9D8; border: 3px solid #0A3BD9; border-top: none;
+  padding: 2px 0 12px; display: flex; justify-content: center;
+}
+.st-key-merci button { outline: 1px dotted #000000; outline-offset: -4px; }
+.xp-fenster .xp-titel { margin: 0 -3px; }
+.xp-meldig-inhalt { display: flex; gap: 14px; padding: 14px; align-items: flex-start; font-size: 14px; }
+.xp-zeiche {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+  color: #FFFFFF; font-weight: bold; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.xp-meldig-fuess { text-align: center; padding-bottom: 12px; }
+.xp-btn {
+  display: inline-block;
+  background: linear-gradient(#FFFFFF, #ECEBE6 85%, #D6D0C5);
+  border: 1px solid #003C74; border-radius: 3px;
+  padding: 3px 22px; font-size: 13px;
+  outline: 1px dotted #000000; outline-offset: -4px;
+}
+
+/* --- Rangliste wie im Explorer --- */
+.xp-liste { background: #FFFFFF; border: 1px solid #7F9DB9; font-size: 13px; }
+/* Spalte: Platz | Modell | Regle | Richtig | Ja erkannt | Nei erkannt | Gsamt */
+.xp-zile {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.6fr) 58px minmax(0, 0.85fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.5fr);
+  align-items: center;
+  border-bottom: 1px solid #F1EFE2;
+}
+.xp-zile > span { padding: 5px 6px; }
+.xp-zile small { display: block; font-size: 11px; color: #666666; }
+.xp-chopf { background: #EBEADB; border-bottom: 1px solid #C5C2B2; font-weight: bold; }
+.xp-chopf > span { border-right: 1px solid #C5C2B2; }
+.xp-aagwaehlt { background: #316AC5; color: #FFFFFF; }
+.xp-aagwaehlt small { color: #D8E4FF; }
+.xp-balke { display: block; height: 14px; background: #FFFFFF; border: 1px solid #8C8C8C; border-radius: 3px; padding: 1px; margin-top: 3px; }
+.xp-balke i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #2FBF2F 0 7px, #FFFFFF 7px 9px); }
+.xp-fussnote { font-size: 12px; color: #444444; margin-top: 6px; line-height: 1.6; }
+
+/* Kernaussag obe a dr Rangliste */
+.xp-kern {
+  background: #FFFFE1; border: 1px solid #000000;
+  padding: 7px 10px; margin-bottom: 8px;
+  font: 14px 'Comic Sans MS', Tahoma, sans-serif; line-height: 1.6;
+}
+.xp-statusleiste { border-top: 1px solid #C5C2B2; padding: 4px 8px; font-size: 12px; color: #444444; margin: 0 -12px -12px; background: #ECE9D8; }
+
+/* --- Hässleche Retro-Kram für d'Uswärtig --- */
+
+/* WordArt-Titel */
+.xp-wordart {
+  font: italic 900 44px 'Arial Black', Impact, sans-serif;
+  background: linear-gradient(90deg, #FF0000, #FF9900, #FFFF00, #33CC33, #3399FF, #9933FF);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px #000000;
+  filter: drop-shadow(3px 3px 0 #9A9A9A);
+  transform: skew(-10deg) scaleY(1.15);
+  text-align: center; margin: 6px 0 10px;
+}
+
+/* Loufschrift */
+.xp-ticker {
+  background: #000000; color: #00FF00;
+  font: bold 14px 'Courier New', monospace;
+  overflow: hidden; white-space: nowrap;
+  border: 3px inset #808080; padding: 4px 0;
+}
+.xp-ticker span { display: inline-block; padding-left: 100%; animation: xp-ticker 22s linear infinite; }
+@keyframes xp-ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* Blinkends NEU! */
+.xp-neu {
+  position: absolute; top: -12px; right: 8px;
+  background: #FFFF00; color: #FF0000; border: 2px solid #FF0000;
+  font: bold 12px 'Comic Sans MS', Tahoma; padding: 0 5px;
+  transform: rotate(8deg);
+  animation: xp-blink 0.8s steps(2, start) infinite;
+}
+@keyframes xp-blink { to { visibility: hidden; } }
+
+/* Kennzahl-Chäschtli */
+.xp-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.xp-kpi { background: #FFFFFF; border: 2px inset #D4D0C8; padding: 5px 8px; font-size: 12px; color: #444444; }
+.xp-kpi b { display: block; font: bold 19px 'Trebuchet MS', Tahoma; color: #000000; }
+.xp-kpi b.rot { color: #CC0000; }
+
+/* Verwächslig-Tabälle */
+.xp-matrix { width: 100%; border-collapse: collapse; font-size: 13px; background: #FFFFFF; border: 2px inset #D4D0C8; }
+.xp-matrix td { padding: 7px 4px; text-align: center; border: 1px solid #D4D0C8; }
+.xp-matrix .grau { color: #555555; }
+.xp-matrix .links { text-align: left; }
+.xp-gruen { background: #2FBF2F; color: #FFFFFF; font-weight: bold; }
+.xp-rot { background: #F3A99F; font-weight: bold; }
+.xp-rosa { background: #FBE3DF; }
+
+/* Pro Objektart */
+.xp-objekt { display: grid; grid-template-columns: 90px 1fr 48px; gap: 9px 8px; align-items: center; font-size: 13px; }
+
+/* Sprechblase */
+.xp-ballon {
+  position: relative; background: #FFFFE1; border: 1px solid #000000; border-radius: 8px;
+  padding: 8px 10px; margin: 10px 0 18px; font: 13px 'Comic Sans MS', Tahoma, sans-serif;
+}
+.xp-ballon b { display: block; margin-bottom: 2px; }
+.xp-ballon::after {
+  content: ""; position: absolute; left: 26px; bottom: -8px; width: 14px; height: 14px;
+  background: #FFFFE1; border-right: 1px solid #000000; border-bottom: 1px solid #000000;
+  transform: rotate(45deg);
+}
+
+/* Bsuecher-Zähler wie uf de Homepages vo früecher */
+.xp-zaehler-titel { font: 12px 'Comic Sans MS', Tahoma; margin-bottom: 3px; }
+.xp-zaehler { display: inline-flex; gap: 2px; border: 3px outset #C0C0C0; background: #C0C0C0; padding: 3px; }
+.xp-zaehler b { background: #000000; color: #00FF00; font: bold 20px 'Courier New', monospace; padding: 1px 5px; border: 1px inset #555555; }
+
+/* Tabälle (st.table) mit 3D-Rand */
+[data-testid="stTable"] table { border: 3px outset #D4D0C8; background: #FFFFFF; }
+[data-testid="stTable"] th { background: #D4D0C8; color: #000000; font-weight: bold; border: 2px outset #FFFFFF; }
+[data-testid="stTable"] td { border: 1px inset #D4D0C8; }
+
+/* --- Taskleiste unde --- */
+.xp-taskleiste {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 32px; z-index: 999990;
+  background: linear-gradient(#3F8CF3, #245EDC 15%, #245EDC 85%, #1941A5);
+  display: flex; align-items: center;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+.xp-aafa {
+  height: 32px; padding: 0 20px 0 12px;
+  background: linear-gradient(#5EB95E, #3C9A3C 50%, #2F8A2F);
+  border-radius: 0 12px 12px 0;
+  color: #FFFFFF; font: italic bold 17px 'Trebuchet MS', Tahoma, sans-serif;
+  text-shadow: 1px 1px #1A5A1A;
+  display: flex; align-items: center; gap: 6px;
+}
+.xp-task { margin-left: 8px; background: #1E52C9; border: 1px solid #1941A5; border-radius: 3px; color: #FFFFFF; padding: 4px 12px; font-size: 12px; }
+.xp-tray { margin-left: auto; height: 32px; background: #0F8EE8; border-left: 1px solid #1941A5; color: #FFFFFF; padding: 0 14px; display: flex; align-items: center; font-size: 12px; }

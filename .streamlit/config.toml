@@ -1,0 +1,15 @@
+# Retro-Look (wie ein Desktop us de 2000er-Jahr)
+# Dr Rest vom Look (Fänschter, Hintergrund, Taskleiste) steit im CSS in app.py
+
+[theme]
+base = "light"
+primaryColor = "#316AC5"              # Blau für Uswahl, Häkli, Radio
+backgroundColor = "#ECE9D8"           # beige Fänschter-Farb
+secondaryBackgroundColor = "#FFFFFF"  # wiissi Iigabefälder
+textColor = "#000000"
+linkColor = "#0000EE"
+borderColor = "#7F9DB9"
+font = "Tahoma, Verdana, sans-serif"
+headingFont = "'Trebuchet MS', Tahoma, sans-serif"
+baseRadius = "0.2rem"
+chartCategoricalColors = ["#316AC5", "#2FBF2F", "#F0A030", "#E0482B", "#7B4FB5", "#1E9FA8", "#8C8C8C"]
