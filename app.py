@@ -179,9 +179,9 @@ def antwort_schema(objekt_wahl):
     return create_model("AntwortMitAuswahl", **felder)
 
 
-def mauer_pruefen(ergebnis, boden="wiis nid"):
+def mauer_pruefen(ergebnis, boden="weiss nid"):
     """Programm-Kontrolle für Mauern, Schritt für Schritt. Gibt eine Liste mit Hinweisen zurück.
-    boden: Angabe im Feld «öffentlicher Grund» ("wiis nid", "ja" oder "nei").
+    boden: Angabe im Feld «öffentlicher Grund» ("weiss nid", "ja" oder "nei").
 
     1. Rebmauer: nie erfassen. Trockenmauer: nur erfassen, wenn sie als Orientierungshilfe dient.
     2. Mauer bei einem Kellerabgang/Hauszugang mit Treppe: folgt der Treppe. Die Treppe ist privat
@@ -264,7 +264,7 @@ def mauer_pruefen(ergebnis, boden="wiis nid"):
     return [t("Korrigiert vom Programm: ", "Vom Programm korrigiert: ") + grund]
 
 
-def einbuchtung_pruefen(ergebnis, boden="wiis nid"):
+def einbuchtung_pruefen(ergebnis, boden="weiss nid"):
     """Einbuchtung im Gebäude (Hauseingang, Autoplatz oder Durchgang unter dem Haus): als Linie (übriger
     Gebäudeteil) detaillieren, wenn sie mindestens 1 m tief ist bei öffentlichem Grund oder mindestens 2 m bei
     privatem Grund. Ohne Angabe zum Grund: unter 1 m nein, ab 2 m ja, dazwischen abklären.
@@ -332,9 +332,9 @@ def unterstand_pruefen(ergebnis):
     return [korrigiert + grund]
 
 
-def regeln_pruefen(ergebnis, boden="wiis nid"):
+def regeln_pruefen(ergebnis, boden="weiss nid"):
     """Programm-Kontrolle nach der Antwort des Modells. Gibt eine Liste mit Hinweisen zurück.
-    boden: Angabe im Feld «öffentlicher Grund» ("wiis nid", "ja" oder "nei").
+    boden: Angabe im Feld «öffentlicher Grund» ("weiss nid", "ja" oder "nei").
 
     1. Lage-Regel (wird korrigiert): Ein Unterstand im Gebäude (Haus darüber) ist ein übriger Gebäudeteil
        (Einbuchtung). Ein übriger Gebäudeteil mit Auto darunter, der nicht unter dem Haus liegt, ist
@@ -366,7 +366,7 @@ def regeln_pruefen(ergebnis, boden="wiis nid"):
         hinweise += unterstand_pruefen(ergebnis)
         seiten = ergebnis.get("geschlossene_seiten", 0)
         if seiten >= 3:
-            hinweise.append(t("Achtung: " + str(seiten) + " Siite sy zue. Lue nache, öb das nid es Gebäude isch "
+            hinweise.append(t("Achtung: " + str(seiten) + " Siite si zue. Lue nache, öb das nid es Gebäude isch "
                               "(ussert Warteruum, Stall, Maschinehalle oder Bootshuus).",
                               "Achtung: " + str(seiten) + " Seiten sind geschlossen. Prüfen, ob es nicht ein Gebäude "
                               "ist (ausser Warteraum, Stall, Maschinenhalle oder Bootshaus)."))
@@ -403,9 +403,9 @@ OBJEKT_ANZEIGE = {"Mauer": t("Muur", "Mauer"), "Treppe": t("Stäge", "Treppe"), 
                   "Verladerampe": t("Verladrampe", "Verladerampe")}
 ERFASSEN_NAME = {"ja": "ja", "nein": t("nei", "nein"), "abklaeren": t("abkläre", "abklären")}
 MODELL_NAME = {
-    "gemini": t("Gemini (obe i de Wulche)", "Gemini (in der Cloud)"),
+    "gemini": "Google " + MODELL + " (Cloud)",
     "fhnw": "FHNW-Server (dsv41-flash)",
-    "lokal": t("Dahei uf em Compi (gemma3:4b, ds Föteli blibt by dir)",
+    "lokal": t("Dahei uf em Compi (gemma3:4b, ds Föteli bliibt bi dir)",
                "Lokal auf dem Computer (gemma3:4b, das Foto bleibt bei dir)"),
 }
 
@@ -561,8 +561,6 @@ CSS_TEXTE = {
     ".st-key-grp_objektart::before": t("Pro Objektart", "Pro Objektart"),
     ".st-key-grp_kennzahle::before": t("Aui Kennzahle, aui Modell", "Alle Kennzahlen, alle Modelle"),
     ".st-key-grp_fehler::before": t("Wo het sech d'Maschine verhoue?", "Wo hat sich die Maschine geirrt?"),
-    '[data-testid="stFileUploaderDropzoneInstructions"] span::after':
-        t("Föteli dri zieh · PNG oder JPG, max. 200 MB", "Foto hineinziehen · PNG oder JPG, max. 200 MB"),
     '[data-testid="stFileUploaderDropzone"] button p::after': t("Dürsueche …", "Durchsuchen …"),
 }
 css_texte = "".join(regel + ' { content: "' + text + '"; }\n' for regel, text in CSS_TEXTE.items())
@@ -591,7 +589,7 @@ st.html(
 # Sprachknopf (sitzt per CSS obe rächts i dr Menüleiste): zeigt immer die andere Sprache,
 # also «Schriftsprache» auf Bärndütsch und «Bärndütsch» auf Hochdeutsch
 st.button(t("Schriftsprache", "Bärndütsch"), key="sprache", on_click=sprache_wechseln,
-          help=t("Ganzi Websyte uf Hochdütsch", "Ganze Webseite auf Berndeutsch"))
+          help=t("Ganzi Websiite uf Hochdütsch", "Ganze Webseite auf Berndeutsch"))
 
 tab_pruefen, tab_ergebnisse = st.tabs([t("Föteli prüefe", "Foto prüfen"), t("Uswärtig", "Auswertung")])
 
@@ -643,15 +641,15 @@ with tab_pruefen:
             # Optionales Feld: öffentlicher Grund
             grund = st.radio(
                 t("Isch das uf öffentlichem Bode? (fakultativ)", "Liegt das auf öffentlichem Grund? (optional)"),
-                ["wiis nid", "ja", "nei"],
-                format_func=lambda wert: {"wiis nid": t("wiis nid", "weiss nicht"), "ja": "ja", "nei": t("nei", "nein")}[wert],
+                ["weiss nid", "ja", "nei"],
+                format_func=lambda wert: {"weiss nid": t("weiss nid", "weiss nicht"), "ja": "ja", "nei": t("nei", "nein")}[wert],
                 horizontal=True,
             )
 
             # Mit Häkchen: Prompt + Regeln (Variante 2), ohne: nur Prompt (Variante 1)
             mit_regeln = st.checkbox(t("Bärner Regle mitnäh", "Berner Regeln mitschicken"), value=True)
 
-            gedrueckt = st.button(t("Lue mau!", "Prüfen!"), type="primary")
+            gedrueckt = st.button(t("Muess das dri?", "Prüfen!"), type="primary")
 
     # Prompt zusammensetzen
     prompt = PROMPT_V1
@@ -672,7 +670,7 @@ with tab_pruefen:
 
     if gedrueckt and foto is None:
         meldig(t("Hiuf", "Hilfe"), "?", "#316AC5", t("Zersch es Föteli!", "Zuerst ein Foto!"),
-               t("Zieh links es Föteli dri, när chasch «Lue mau!» drücke.", "Zieh links ein Foto hinein, dann kannst du «Prüfen!» drücken."))
+               t("Lad zersch es Föteli ue.", "Lade zuerst ein Foto hoch."))
 
     if gedrueckt and foto is not None:
         ergebnis = None   # bleibt None, wenn etwas schiefgeht
@@ -705,7 +703,7 @@ with tab_pruefen:
                     welches_modell = MODELL_LOKAL
 
                 bild_text = base64.b64encode(foto.getvalue()).decode()   # Bild als Text für die OpenAI-Schnittstelle
-                with st.spinner(t("⏳ D'Maschine studiert … (dahei cha das 1 bis 2 Minute ga, Zyt für es Kafi)",
+                with st.spinner(t("⏳ D'Maschine studiert … (dahei cha das 1 bis 2 Minute ga, Ziit für es Kafi)",
                                 "⏳ Die Maschine überlegt … (lokal kann das 1 bis 2 Minuten dauern, Zeit für einen Kaffee)")):
                     r = welcher_client.chat.completions.create(
                         model=welches_modell,
@@ -743,7 +741,7 @@ with tab_pruefen:
     if foto is not None and gespeichert is not None and gespeichert["foto"] == foto_id:
         ergebnis = dict(gespeichert["ergebnis"])   # Kopie, weil regeln_pruefen die Antwort ändert
         wahl = gespeichert["wahl"]
-        hinweise = regeln_pruefen(ergebnis, gespeichert.get("boden", "wiis nid"))   # Programm-Regeln (Lage, Unterstand, Mauern …)
+        hinweise = regeln_pruefen(ergebnis, gespeichert.get("boden", "weiss nid"))   # Programm-Regeln (Lage, Unterstand, Mauern …)
         objekt = OBJEKT_NAME.get(ergebnis["objektart"], ergebnis["objektart"])
         objekte = objekte_liste(ergebnis)   # alle Einzelobjekte, die das Modell auf dem Foto gesehen hat
         objekte_text = ", ".join(html.escape(OBJEKT_ANZEIGE.get(o, o)) for o in objekte)
@@ -755,14 +753,14 @@ with tab_pruefen:
         for hinweis in hinweise:
             text = text + '<br><span style="color:#C0392B">' + hinweis + '</span>'
         if wahl != "alle" and mehrere_objektarten(objekte):   # bestimmte Objektart gewählt: die anderen nur nennen
-            text = text + '<br>' + t('Uf em Föteli sy no anderi Objekt: ', 'Auf dem Foto sind noch andere Objekte: ') + objekte_text
+            text = text + '<br>' + t('Uf em Föteli si no anderi Objekt: ', 'Auf dem Foto sind noch andere Objekte: ') + objekte_text
 
         # Objekte verschiedener Objektarten und «Aus» gewählt: kein Urteil, sondern nachfragen, welches gemeint ist
         if wahl == "alle" and mehrere_objektarten(objekte):
             meldig(t("Ds Urteil", "Das Urteil"), "?", "#E8A317",
-                   t("Da sy mehreri Objekt druf!", "Mehrere Objekte entdeckt!"),
+                   t("Da si mehreri Objekt druf!", "Mehrere Objekte entdeckt!"),
                    t("Uf däm Föteli ha-n-i ", "Auf diesem Foto habe ich ") + objekte_text
-                   + t(" gfunde. Wäu obe bi «Was wei mer aaluege?» us, weles i söu beurteile, u drück nomau «Lue mau!».",
+                   + t(" gfunde. Wäu obe bi «Was wei mer aaluege?» us, weles i söu beurteile, u drück nomau «Muess das dri?».",
                        " gefunden. Wähle oben bei «Was wollen wir untersuchen?», welches ich beurteilen soll, "
                        "und drücke nochmals «Prüfen!»."))
         # Dropdown-Auswahl: Hat das Modell die gewählte Objektart nicht gefunden, klar sagen
@@ -781,255 +779,84 @@ with tab_pruefen:
 
 # ---------------- Tab 2: Uswärtig (Dashboard) ----------------
 with tab_ergebnisse:
-    # Nur die Bilder aus den PDFs (quelle be/kkva), dazu gehören die Antwort-Dateien unten.
-    # Jimmys eigene Fotos (quelle eigen) stehen auch in labels.csv, liegen aber in data/test_bilder_klein.
-    labels = [label for label in lade("labels.csv") if label["quelle"] != "eigen"]
+    st.html('<div class="xp-wordart">' + t("Uswärtig", "Auswertung") + '</div>')   # WordArt im Windows-XP-Stil (stil.css)
 
-    # Dateiname -> (Name im Dashboard, wo das Modell läuft, mit Regeln?)
-    V1 = t("Gemini ohni Regle (V1)", "Gemini ohne Regeln (V1)")
-    V2 = t("Gemini mit Regle (V2)", "Gemini mit Regeln (V2)")
-    INFO = {
-        "antworten_v1.csv": (V1, "Google-Cloud", False),
-        "antworten_v2.csv": (V2, "Google-Cloud", True),
-        "antworten_fhnw.csv": ("GLM-5.3-Flash", "FHNW-Server", True),
-        "antworten_fhnw_dsv41.csv": ("dsv41-flash", "FHNW-Server", True),
-        "antworten_lokal.csv": ("gemma3:4b", t("dahei uf em Compi", "lokal auf dem Computer"), True),
-        "antworten_gemma3_12b.csv": ("gemma3:12b", "Google Colab", True),
-        "antworten_gemma3_27b.csv": ("gemma3:27b", "Google Colab", True),
-    }
+    # Welche Bilder? Die Bilder aus den PDFs oder Jimmys eigene Fotos
+    bildsatz = st.radio(
+        t("Weli Föteli?", "Welche Fotos?"),
+        [t("Bilder us de PDFs", "Bilder aus den PDFs"), t("Jimmys eigeti Föteli", "Jimmys eigene Fotos")],
+        horizontal=True,
+    )
+    eigene_fotos = bildsatz == t("Jimmys eigeti Föteli", "Jimmys eigene Fotos")
 
-    # Alle vorhandenen Antwort-Dateien laden (fehlende werden übersprungen)
-    varianten = {}
-    wo_laeuft = {}
-    mit_regle = {}
-    for datei in INFO:
-        name, wo, regle = INFO[datei]
+    # Antwort-Datei -> (Name in der Tabelle, wo das Modell läuft, mit Regeln?)
+    if eigene_fotos:
+        DATEIEN = {
+            "antworten_test_v1.csv": (MODELL + ", " + t("ohni Regle", "ohne Regeln"), "Google-Cloud", t("nei", "nein")),
+            "antworten_test_v2_runde2.csv": (MODELL + ", " + t("mit Regle", "mit Regeln"), "Google-Cloud", "ja"),
+            "antworten_test_fhnw.csv": ("dsv41-flash", "FHNW-Server", "ja"),
+            "antworten_test_gemma3_27b.csv": ("gemma3:27b", "Google Colab", "ja"),
+        }
+    else:
+        DATEIEN = {
+            "antworten_v1.csv": (MODELL + ", " + t("ohni Regle", "ohne Regeln"), "Google-Cloud", t("nei", "nein")),
+            "antworten_v2_runde2.csv": (MODELL + ", " + t("mit Regle", "mit Regeln"), "Google-Cloud", "ja"),
+            "antworten_fhnw.csv": ("GLM-5.3-Flash", "FHNW-Server", "ja"),
+            "antworten_fhnw_dsv41.csv": ("dsv41-flash", "FHNW-Server", "ja"),
+            "antworten_lokal.csv": ("gemma3:4b", t("Laptop", "Laptop"), "ja"),
+            "antworten_gemma3_12b.csv": ("gemma3:12b", "Google Colab", "ja"),
+            "antworten_gemma3_27b.csv": ("gemma3:27b", "Google Colab", "ja"),
+        }
+
+    # Labels: nur die Bilder des gewählten Bildsatzes, ohne «weg»-Bilder
+    labels = []
+    for label in lade("labels.csv"):
+        if (label["quelle"] == "eigen") == eigene_fotos and label["erfassen"] != "":
+            labels.append(label)
+
+    # Alle vorhandenen Antwort-Dateien laden und auswerten
+    tabelle = []
+    for datei in DATEIEN:
+        name, wo, regeln = DATEIEN[datei]
         try:
             antworten = {}
             for zeile in lade(datei):
                 antworten[zeile["datei"]] = zeile
-            varianten[name] = antworten
-            wo_laeuft[name] = wo
-            mit_regle[name] = regle
         except FileNotFoundError:
-            pass
+            continue   # diese Variante ist noch nicht gelaufen
+        prozente, anzahlen = auswerten(antworten, labels)
+        tabelle.append({
+            "Modell": name,
+            t("Louft uf", "Läuft auf"): wo,
+            t("Regle", "Regeln"): regeln,
+            t("Richtig entschide", "Richtig entschieden"): prozente["Richtig entschide"],
+            "Ja erkannt": prozente["Ja-Fäll erkannt"],
+            t("Nei erkannt", "Nein erkannt"): prozente["Nei-Fäll erkannt"],
+            t("Gsamt", "Gesamt"): prozente["Gsamt"],
+        })
 
-    # Trefferquoten (Prozent) und Anzahlen berechnen
-    quoten_je_variante = {}
-    anzahlen_je_variante = {}
-    for variante in varianten:
-        quoten_je_variante[variante], anzahlen_je_variante[variante] = auswerten(varianten[variante], labels)
+    # Beste zuerst
+    tabelle = sorted(tabelle, key=lambda zeile: zeile[t("Gsamt", "Gesamt")], reverse=True)
 
-    # Rangliste nach "Gsamt" (Mittelwert aus Ja- und Nei-Fällen), Beste zuerst
-    rangliste = sorted(quoten_je_variante, key=lambda v: quoten_je_variante[v]["Gsamt"], reverse=True)
+    # Laufschrift mit dem besten Modell
+    if len(tabelle) > 0:
+        bestes = tabelle[0]
+        st.html('<div class="xp-ticker"><span>+++ ' + bestes["Modell"] + t(" isch uf Platz 1 mit ", " ist auf Platz 1 mit ")
+                + prozent_text(bestes[t("Gsamt", "Gesamt")]) + " (" + urteil(bestes[t("Gsamt", "Gesamt")]) + ") +++ "
+                + str(len(labels)) + t(" Föteli usgwärtet +++", " Fotos ausgewertet +++") + '</span></div>')
 
-    labels_mit = [label for label in labels if label["erfassen"] != ""]   # nur Bilder mit Label
-    bescht = rangliste[0]
-    p_bescht = quoten_je_variante[bescht]["Gsamt"]
+    st.caption(str(len(labels)) + t(" Föteli mit Label. Aui Zahle in Prozänt.", " Fotos mit Label. Alle Zahlen in Prozent."))
+    st.dataframe(tabelle, hide_index=True, width="stretch")
 
-    # WordArt-Titel u Loufschrift (je hässlecher, desto besser)
-    st.html('<div class="xp-wordart">' + t("Uswärtig", "Auswertung") + '</div>'
-            '<div class="xp-ticker"><span>+++ ' + t("NÖII RESULTAT", "NEUE RESULTATE") + ' +++ ' + bescht
-            + t(' isch uf Platz 1 mit ', ' ist auf Platz 1 mit ') + prozent_text(p_bescht)
-            + ' (' + urteil(p_bescht) + ') +++ ' + str(len(labels_mit)) + t(' Föteli usgwärtet +++ ', ' Fotos ausgewertet +++ ')
-            + str(len(varianten)) + t(' Modell im Rennen +++ Merci fürs Luege +++', ' Modelle im Rennen +++ Danke fürs Anschauen +++')
-            + '</span></div>')
+    st.markdown(t(
+        "**Gsamt** = Mittu us «Ja erkannt» u «Nei erkannt». So gwinnt nid eifach es Modell, wo immer «ja» seit.",
+        "**Gesamt** = Mittelwert aus «Ja erkannt» und «Nein erkannt». So gewinnt nicht einfach ein Modell, das immer «ja» sagt."))
 
-    # ---- Rangliste ----
-    with st.container(key="grp_rangliste"):
-        # Kernaussage zuerst: wer gewinnt, und was bringen die Regeln?
-        z = anzahlen_je_variante[bescht]
-        kern = ('🏆 <b>' + bescht + '</b>' + t(' isch am beschte: Es entscheidet <b>', ' ist am besten: Es entscheidet <b>')
-                + str(z["richtig"]) + t(' vo ', ' von ') + str(z["gesamt"]) + t(' Föteli</b> richtig.', ' Fotos</b> richtig.'))
-        if V1 in quoten_je_variante and V2 in quoten_je_variante:
-            ohni = quoten_je_variante[V1]["Gsamt"]
-            mit = quoten_je_variante[V2]["Gsamt"]
-            kern = (kern + '<br>📏 ' + t("D'Regle hälfe: Gemini ohni Regle chunnt uf <b>", "Die Regeln helfen: Gemini ohne Regeln kommt auf <b>")
-                    + prozent_text(ohni) + t('</b>, mit Regle uf <b>', '</b>, mit Regeln auf <b>') + prozent_text(mit)
-                    + '</b> (' + f"{mit - ohni:+d}" + t(' Prozentpünkt).', ' Prozentpunkte).'))
-
-        zeilen_html = ('<div class="xp-zile xp-chopf"><span>Platz</span><span>Modell</span><span>' + t('Regle', 'Regeln') + '</span>'
-                       '<span>' + t('Richtig entschide', 'Richtig entschieden') + '</span><span>Ja erkannt</span><span>'
-                       + t('Nei erkannt', 'Nein erkannt') + '</span><span>' + t('Gsamt', 'Gesamt') + '</span></div>')
-        for platz, variante in enumerate(rangliste, start=1):
-            prozent = quoten_je_variante[variante]["Gsamt"]
-            z = anzahlen_je_variante[variante]
-            klasse = "xp-zile xp-aagwaehlt" if platz == 1 else "xp-zile"
-            regle = "✔ mit" if mit_regle[variante] else t("✘ ohni", "✘ ohne")
-            zeilen_html = (zeilen_html
-                           + '<div class="' + klasse + '">'
-                           + '<span>' + str(platz) + '.</span>'
-                           + '<span><b>' + variante + '</b><small>' + t('louft uf: ', 'läuft auf: ') + wo_laeuft[variante] + '</small></span>'
-                           + '<span>' + regle + '</span>'
-                           + '<span>' + str(z["richtig"]) + t(' vo ', ' von ') + str(z["gesamt"]) + '</span>'
-                           + '<span>' + str(z["ja_richtig"]) + t(' vo ', ' von ') + str(z["ja_gesamt"]) + '</span>'
-                           + '<span>' + str(z["nein_richtig"]) + t(' vo ', ' von ') + str(z["nein_gesamt"]) + '</span>'
-                           + '<span><b>' + prozent_text(prozent) + '</b> · ' + urteil(prozent)
-                           + '<span class="xp-balke"><i style="width:' + str(prozent) + '%"></i></span></span></div>')
-
-        z = anzahlen_je_variante[bescht]
-        erklaerig = t('<b>So lisisch d\'Tabälle:</b> Aui Modell hei di glyche ' + str(z["gesamt"]) + ' Föteli beurteilt.<br>'
-                      '• <b>Richtig entschide:</b> bi wie viune Föteli ds Modell richtig «ja», «nei» oder «abkläre» gseit het.<br>'
-                      '• <b>Ja erkannt:</b> vo de ' + str(z["ja_gesamt"]) + ' Föteli, wo i d\'Vermässig müesse, wie viu het\'s gfunde.<br>'
-                      '• <b>Nei erkannt:</b> vo de ' + str(z["nein_gesamt"]) + ' Föteli, wo nid dri müesse, wie viu het\'s richtig abglehnt.<br>'
-                      '• <b>Gsamt:</b> Mittu us «Ja erkannt» u «Nei erkannt» in Prozent. So gwinnt nid eifach es Modell, '
-                      'wo immer «ja» seit (es git viu meh Ja- als Nei-Föteli).<br>'
-                      'Urteil: under 40 % es Gnusch · bis 55 % Münz wärfe · bis 70 % geit so · bis 85 % cha me la gälte · drüber mega guet!',
-                      '<b>So liest du die Tabelle:</b> Alle Modelle haben dieselben ' + str(z["gesamt"]) + ' Fotos beurteilt.<br>'
-                      '• <b>Richtig entschieden:</b> bei wie vielen Fotos das Modell richtig «ja», «nein» oder «abklären» gesagt hat.<br>'
-                      '• <b>Ja erkannt:</b> von den ' + str(z["ja_gesamt"]) + ' Fotos, die in die Vermessung müssen, wie viele es gefunden hat.<br>'
-                      '• <b>Nein erkannt:</b> von den ' + str(z["nein_gesamt"]) + ' Fotos, die nicht hinein müssen, wie viele es richtig abgelehnt hat.<br>'
-                      '• <b>Gesamt:</b> Mittelwert aus «Ja erkannt» und «Nein erkannt» in Prozent. So gewinnt nicht einfach ein Modell, '
-                      'das immer «ja» sagt (es gibt viel mehr Ja- als Nein-Fotos).<br>'
-                      'Urteil: unter 40 % ein Durcheinander · bis 55 % Münzwurf · bis 70 % geht so · bis 85 % kann sich sehen lassen · darüber sehr gut!')
-
-        st.html('<div class="xp-kern">' + kern + '</div>'
-                '<div class="xp-liste">' + zeilen_html + '</div>'
-                '<div class="xp-fussnote">' + erklaerig + '</div>')
-
-    # ---- Ein Modell genauer anschauen ----
-    links, rechts = st.columns(2, gap="medium")
-
-    with links:
-        with st.container(key="grp_modell"):
-            gewaehlt = st.selectbox(t("Weles Modell aaluege?", "Welches Modell anschauen?"), rangliste)
-            antworten = varianten[gewaehlt]
-
-            # Zählen: was war richtig, was hat das Modell gesagt?
-            matrix = {}      # (richtig, modell) -> Anzahl
-            pro_art = {}     # Objektart -> [richtig, total]
-            for label in labels_mit:
-                if label["datei"] not in antworten:
-                    continue
-                antwort = antworten[label["datei"]]
-                paar = (label["erfassen"], antwort["erfassen"])
-                matrix[paar] = matrix.get(paar, 0) + 1
-                art = pro_art.setdefault(label["objektart"], [0, 0])
-                art[1] = art[1] + 1
-                if antwort["erfassen"] == label["erfassen"]:
-                    art[0] = art[0] + 1
-
-            gesamt = sum(matrix.values())
-            richtig = matrix.get(("ja", "ja"), 0) + matrix.get(("nein", "nein"), 0) + matrix.get(("abklaeren", "abklaeren"), 0)
-            z_straeng = matrix.get(("ja", "nein"), 0)   # hätte rein müssen, Modell sagt nein
-            z_lieb = matrix.get(("nein", "ja"), 0)      # hätte nicht rein müssen, Modell sagt ja
-            p_gewaehlt = quoten_je_variante[gewaehlt]["Gsamt"]
-
-            st.html('<div class="xp-kpis">'
-                    '<div class="xp-kpi"><div>' + t('Gsamt', 'Gesamt') + '</div><b>' + prozent_text(p_gewaehlt) + '</b><div>' + urteil(p_gewaehlt) + '</div></div>'
-                    '<div class="xp-kpi"><div>Richtig</div><b>' + str(richtig) + ' / ' + str(gesamt) + '</b><div>' + t('Föteli', 'Fotos') + '</div></div>'
-                    '<div class="xp-kpi"><div>' + t("Z'sträng", "Zu streng") + '</div><b class="rot">' + str(z_straeng) + '</b><div>ja → ' + t('nei', 'nein') + '</div></div>'
-                    '<div class="xp-kpi"><div>' + t("Z'lieb", "Zu grosszügig") + '</div><b class="rot">' + str(z_lieb) + '</b><div>' + t('nei', 'nein') + ' → ja</div></div>'
-                    '</div>')
-
-    with rechts:
-        with st.container(key="grp_verwaechslig"):
-            werte = ["ja", "nein", "abklaeren"]
-            tabelle_html = ('<span class="xp-neu">NEU!</span>'
-                            '<table class="xp-matrix"><tr><td></td><td colspan="3" class="grau">' + t("D'Maschine seit …", "Die Maschine sagt …") + '</td></tr>'
-                            '<tr><td class="links grau">' + t('Richtig wär', 'Richtig wäre') + '</td><td><b>ja</b></td><td><b>'
-                            + t('nei', 'nein') + '</b></td><td><b>' + t('abkläre', 'abklären') + '</b></td></tr>')
-            for richtig_wert in werte:
-                tabelle_html = tabelle_html + '<tr><td class="links"><b>' + ERFASSEN_NAME[richtig_wert] + '</b></td>'
-                for modell_wert in werte:
-                    anzahl_zelle = matrix.get((richtig_wert, modell_wert), 0)
-                    if richtig_wert == modell_wert:
-                        farbe = "xp-gruen"          # Diagonale = richtig
-                    elif anzahl_zelle >= 5:
-                        farbe = "xp-rot"            # viele Fehler
-                    elif anzahl_zelle > 0:
-                        farbe = "xp-rosa"           # wenige Fehler
-                    else:
-                        farbe = ""
-                    tabelle_html = tabelle_html + '<td class="' + farbe + '">' + str(anzahl_zelle) + '</td>'
-                tabelle_html = tabelle_html + '</tr>'
-            st.html(tabelle_html + '</table>')
-
-    links2, rechts2 = st.columns(2, gap="medium")
-
-    with links2:
-        with st.container(key="grp_objektart"):
-            objekt_html = '<div class="xp-objekt">'
-            for art, kurz in [("Mauer", t("Muur", "Mauer")), ("uebriger_Gebaeudeteil", "Gebäudeteil"),
-                              ("Unterstand", "Unterstand"), ("wichtige_Treppe", t("Stäge", "Treppe"))]:
-                treffer, total = pro_art.get(art, [0, 0])
-                breite = round(100 * treffer / total) if total > 0 else 0
-                objekt_html = (objekt_html + '<span>' + kurz + '</span>'
-                               + '<span class="xp-balke"><i style="width:' + str(breite) + '%"></i></span>'
-                               + '<span>' + str(treffer) + '/' + str(total) + '</span>')
-            st.html(objekt_html + '</div>')
-
-    with rechts2:
-        # Wichtigste Erkenntnis automatisch formulieren
-        ja_total = sum(n for (r, m), n in matrix.items() if r == "ja")
-        nei_total = sum(n for (r, m), n in matrix.items() if r == "nein")
-        z_viel_abklaere = sum(n for (r, m), n in matrix.items() if m == "abklaeren" and r != "abklaeren")
-        if z_straeng > z_lieb:
-            tipp = (t("D'Maschine isch z'sträng: ", "Die Maschine ist zu streng: ") + str(z_straeng) + t(" vo ", " von ")
-                    + str(ja_total) + t(" Ja-Fäll het si abglehnt.", " Ja-Fällen hat sie abgelehnt."))
-        elif z_lieb > z_straeng:
-            tipp = (t("D'Maschine isch z'lieb: ", "Die Maschine ist zu grosszügig: ") + str(z_lieb) + t(" vo ", " von ")
-                    + str(nei_total) + t(" Nei-Fäll het si eifach dürgwunke.", " Nein-Fällen hat sie einfach durchgewinkt."))
-        else:
-            tipp = t("D'Maschine isch usgliche: glich viu z'sträng wie z'lieb.", "Die Maschine ist ausgeglichen: gleich oft zu streng wie zu grosszügig.")
-        if z_viel_abklaere >= 5:
-            tipp = (tipp + t(" U si seit ", " Und sie sagt ") + str(z_viel_abklaere)
-                    + t("-mau «abkläre», obwohl's klar wär.", "-mal «abklären», obwohl es klar wäre."))
-        st.html('<div class="xp-ballon"><b>💡 ' + t('Ufpasse!', 'Aufgepasst!') + '</b>' + tipp + '</div>'
-                '<div class="xp-zaehler-titel">' + t('Föteli-Zähler:', 'Foto-Zähler:') + '</div>'
-                '<div class="xp-zaehler">' + "".join("<b>" + z + "</b>" for z in str(len(labels_mit)).zfill(6)) + '</div>')
-
-    # ---- Alle Kennzahlen, alle Modelle ----
-    with st.container(key="grp_kennzahle"):
-        zeilen = []
-        for variante in rangliste:
-            for kennzahl, prozent in quoten_je_variante[variante].items():
-                zeilen.append({"Kennzahl": KENNZAHL_NAME[kennzahl], "Variante": variante, "Prozent": prozent})
-        # Altair statt st.bar_chart, damit Reihenfolge, Beschriftung und Legende stimmen
-        kennzahlen = [KENNZAHL_NAME[k] for k in quoten_je_variante[rangliste[0]]]
-        diagramm = alt.Chart(alt.Data(values=zeilen)).mark_bar().encode(
-            x=alt.X("Kennzahl:N", sort=kennzahlen, title=None, axis=alt.Axis(labelAngle=0, labelLimit=150)),
-            xOffset=alt.XOffset("Variante:N", sort=rangliste),
-            y=alt.Y("Prozent:Q", title=t("Prozänt", "Prozent"), scale=alt.Scale(domain=[0, 100])),
-            color=alt.Color("Variante:N", sort=rangliste,
-                            legend=alt.Legend(orient="bottom", columns=2, labelLimit=300, title=None)),
-            tooltip=["Variante:N", "Kennzahl:N", "Prozent:Q"],
-        )
-        st.altair_chart(diagramm, width="stretch")
-
-        # Gleiche Zahlen als Tabelle
-        tabelle = []
-        for variante in rangliste:
-            zeile = {"Variante": variante}
-            for kennzahl, prozent in quoten_je_variante[variante].items():
-                zeile[KENNZAHL_NAME[kennzahl]] = prozent_text(prozent)
-            tabelle.append(zeile)
-        st.table(tabelle)
-
-    # ---- Falsche Bilder vom gewählten Modell ----
-    with st.container(key="grp_fehler"):
-        st.caption("Modell: " + gewaehlt + t(" (umstelle obe bi «Modell aaluege»)", " (umstellen oben bei «Modell anschauen»)"))
-        anzahl = 0
-        for label in labels_mit:
-            if label["datei"] not in antworten:
-                continue
-            antwort = antworten[label["datei"]]
-            if antwort["objektart"] == label["objektart"] and antwort["erfassen"] == label["erfassen"]:
-                continue   # alles richtig, nicht anzeigen
-
-            anzahl = anzahl + 1
-            bild_spalte, text_spalte = st.columns([1, 2])
-            with bild_spalte:
-                st.image("./data/bilder/" + label["datei"])
-            with text_spalte:
-                st.markdown("**" + label["datei"] + "**")
-                st.write(t("Richtig wär: ", "Richtig wäre: ") + OBJEKT_NAME.get(label["objektart"], label["objektart"])
-                         + ", " + ERFASSEN_NAME.get(label["erfassen"], label["erfassen"]))
-                st.write(t("D'Maschine meint: ", "Die Maschine meint: ") + OBJEKT_NAME.get(antwort["objektart"], antwort["objektart"])
-                         + ", " + ERFASSEN_NAME.get(antwort["erfassen"], antwort["erfassen"]))
-                st.caption(antwort["begruendung"])
-            st.divider()
-
-    st.html('<div class="xp-statusleiste">' + str(anzahl) + t(' Föteli mit mindestens eim Fähler (', ' Fotos mit mindestens einem Fehler (')
-            + gewaehlt + ') · ' + str(len(labels_mit)) + t(' Föteli mit Label · ', ' Fotos mit Label · ')
-            + str(len(varianten)) + t(' Modell</div>', ' Modelle</div>'))
+    # Grüner Ladebalken pro Modell (Aussehen aus stil.css)
+    balken_html = '<div class="xp-liste">'
+    for zeile in tabelle:
+        prozent = zeile[t("Gsamt", "Gesamt")]
+        balken_html = (balken_html + '<div class="xp-zile" style="grid-template-columns: 1fr 2fr 60px"><span><b>' + zeile["Modell"] + '</b></span>'
+                       + '<span><span class="xp-balke"><i style="width:' + str(prozent) + '%"></i></span></span>'
+                       + '<span><b>' + prozent_text(prozent) + '</b></span></div>')
+    st.html(balken_html + '</div>')
